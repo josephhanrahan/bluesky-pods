@@ -1,2 +1,4 @@
 authentication:
     single_user_api_key: a
+ophyd_service_configuration:
+    startup_dir: /usr/local/share/ophyd-service/startup
