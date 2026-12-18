@@ -50,8 +50,8 @@ else
     imagename="bluesky"
 fi
 
-if [ "$2" != "" ]; then
-    CMD=$2
+if (( $# >= 2 )); then
+    CMD=("${@:2}")
 else
     CMD="ipython3 --ipython-dir=/usr/local/share/ipython"
 fi
@@ -73,5 +73,7 @@ podman run --pod pod_acq-pod  \
        -e PYTHONPATH=/usr/local/share/ipython \
        -e QSERVER_ZMQ_CONTROL_ADDRESS=tcp://queue_manager:60615 \
        -e QSERVER_ZMQ_INFO_ADDRESS=tcp://queue_manager:60625 \
+       -e QSERVER_HTTP_SERVER_API_KEY=mad \
        $imagename \
-       $CMD \
+       "${CMD[@]}" \
+       $ARGS \
