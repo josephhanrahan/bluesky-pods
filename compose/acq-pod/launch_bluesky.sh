@@ -53,7 +53,7 @@ fi
 if (( $# >= 2 )); then
     CMD=("${@:2}")
 else
-    CMD="ipython3 --ipython-dir=/usr/local/share/ipython"
+    CMD=(ipython3 --ipython-dir=/usr/local/share/ipython)
 fi
 
 

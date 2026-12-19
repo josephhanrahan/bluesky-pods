@@ -74,9 +74,10 @@ services:
     image: ghcr.io/bluesky/tiled:latest
     user: root
     volumes:
+      - ../../bluesky_config/tiled:/etc/tiled:ro,z
       - data:/nsls2/data/mad
-    command: tiled serve catalog --init /nsls2/data/mad/catalog.db -w /nsls2/data/mad/data -w duckdb:////nsls2/data/mad/data.duckdb --api-key secret --host 0.0.0.0
-
+    # command: tiled serve catalog --init /nsls2/data/mad/catalog.db -w /nsls2/data/mad/data -w duckdb:////nsls2/data/mad/data.duckdb --api-key secret --host 0.0.0.0
+    command: tiled serve config /etc/tiled/config.yml
   # redis
   redis:
     image: docker.io/redis
@@ -101,7 +102,6 @@ services:
       - PYTHONPATH=/usr/local/share/ipython
     volumes:
       - ${BLUESKY_PROFILE_DIR:-../../bluesky_config/ipython/profile_default}:/usr/local/share/ipython/profile_qserver:ro
-      - ../../bluesky_config/ipython/localdevs.py:/usr/local/share/ipython/localdevs.py:ro
     depends_on:
       redis:
         condition: service_started
@@ -120,25 +120,8 @@ services:
       queue_manager:
         condition: service_started
 
-  proxy:
-    image: docker.io/nginx
-    init: true
-    ports:
-      - "127.0.0.1:11973:11973"
-    volumes:
-      - ../../bluesky_config/nginx/compose.conf:/etc/nginx/nginx.conf:ro,z
-      - ../../bluesky_config/nginx/locs.d:/etc/nginx/locs.d:ro,z
-      - ../../bluesky_config/nginx/index.html:/var/www/html/index.html:ro,z
-    depends_on:
-      jupyter:
-        condition: service_started
-      qs_api:
-        condition: service_started
-  
   ophyd-service:
     image: bluesky
-    ports:
-      - "127.0.0.1:60620:60620"
     build:
       context: ../bluesky
       dockerfile: Containerfile.latest
@@ -149,3 +132,20 @@ services:
       - ../../bluesky_config/ophyd-service:/usr/local/share/ophyd-service:ro,z
       - ../../bluesky_config/ipython/profile_default/startup:/usr/local/share/ophyd-service/startup:ro,z
     command: uvicorn --host 0.0.0.0 --port 60620 ophyd_service.server:app
+
+  proxy:
+    image: docker.io/caddy
+    init: true
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - ../../bluesky_config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+    depends_on:
+      jupyter:
+        condition: service_started
+      qs_api:
+        condition: service_started
+      ophyd-service:
+        condition: service_started
+      tiled:
+        condition: service_started

@@ -17,13 +17,12 @@ RE.subscribe(bec)
 plt.ion()
 
 # ---- Tiled setup ----
-tiled_writing_client = c = from_uri("http://tiled:8000", api_key="secret")
+tiled_writing_client = c = from_uri("http://proxy:9000/tiled/", api_key="secret")
 tw = TiledWriter(tiled_writing_client)
 RE.subscribe(tw)
 c = CatalogOfBlueskyRuns(c.context, item=c.item, structure_clients=c.structure_clients)
 
 # ---- Device setup ----
-
 
 # ophyd_async
 from ophyd_async import sim
@@ -35,5 +34,3 @@ with init_devices():
     stage = sim.SimStage(pattern_generator)
     pdet = sim.SimPointDetector(pattern_generator)
     bdet = sim.SimBlobDetector(path_provider, pattern_generator)
-
-
