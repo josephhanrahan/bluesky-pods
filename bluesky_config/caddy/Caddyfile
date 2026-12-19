@@ -1,0 +1,11 @@
+:9000 {
+    handle_path /tiled* {
+        reverse_proxy tiled:8000
+    }
+    handle_path /qs* {
+        reverse_proxy qs_api:60610
+    }
+    handle_path /ophyd* {
+        reverse_proxy ophyd-service:60620
+    }
+}
