@@ -1,6 +1,5 @@
 authentication:
   allow_anonymous_access: false
-  single_user_api_key: secret
 
 catalog:
   uri: "/nsls2/data/mad/catalog.db"

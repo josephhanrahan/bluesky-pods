@@ -1,5 +1,4 @@
 ---
-version: '3'
 volumes:
   data:
 
@@ -69,15 +68,6 @@ services:
       dockerfile: Containerfile.latest
     command: bluesky-0MQ-proxy 4567 5678
 
-  # tiled
-  tiled:
-    image: ghcr.io/bluesky/tiled:latest
-    user: root
-    volumes:
-      - ../../bluesky_config/tiled:/etc/tiled:ro,z
-      - data:/nsls2/data/mad
-    # command: tiled serve catalog --init /nsls2/data/mad/catalog.db -w /nsls2/data/mad/data -w duckdb:////nsls2/data/mad/data.duckdb --api-key secret --host 0.0.0.0
-    command: tiled serve config /etc/tiled/config.yml
   # redis
   redis:
     image: docker.io/redis
@@ -88,6 +78,17 @@ services:
     command: start-notebook.py --IdentityProvider.token='' --NotebookApp.base_url='/jlab' --NotebookApp.allow_origin='*'
     volumes:
       - ../..//bluesky_config/:/home/jovyan/config
+
+  # tiled
+  tiled:
+    image: ghcr.io/bluesky/tiled:latest
+    user: root
+    command: tiled serve config /etc/tiled/config.yml
+    environment:
+      TILED_SINGLE_USER_API_KEY: ${TILED_API_KEY:-secret}
+    volumes:
+      - ../../bluesky_config/tiled:/etc/tiled:ro,z
+      - data:/nsls2/data/mad
 
   # QS parts
   # Loads QServer looking at an ipython profile named profile_qserver, optionally loaded from BLUESKY_PROFILE_DIR
@@ -113,7 +114,7 @@ services:
       dockerfile: Containerfile.latest
     command: uvicorn --host qs_api --port 60610 bluesky_httpserver.server:app
     environment:
-      - QSERVER_HTTP_SERVER_SINGLE_USER_API_KEY=mad
+      - QSERVER_HTTP_SERVER_SINGLE_USER_API_KEY=${QSERVER_API_KEY:-secret}
       - QSERVER_ZMQ_CONTROL_ADDRESS=tcp://queue_manager:60615
       - QSERVER_ZMQ_INFO_ADDRESS=tcp://queue_manager:60625
     depends_on:
@@ -127,7 +128,7 @@ services:
       dockerfile: Containerfile.latest
     environment:
       - OPHYD_SERVICE_CONFIG=/usr/local/share/ophyd-service/config.yml
-      - OPHYD_SERVICE_SINGLE_USER_API_KEY=a
+      - OPHYD_SERVICE_SINGLE_USER_API_KEY=${OPHYD_SERVICE_API_KEY:-secret}
     volumes:
       - ../../bluesky_config/ophyd-service:/usr/local/share/ophyd-service:ro,z
       - ../../bluesky_config/ipython/profile_default/startup:/usr/local/share/ophyd-service/startup:ro,z
@@ -137,7 +138,7 @@ services:
     image: docker.io/caddy
     init: true
     ports:
-      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:${PROXY_PORT:-9000}:9000"
     volumes:
       - ../../bluesky_config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,z
     depends_on:
