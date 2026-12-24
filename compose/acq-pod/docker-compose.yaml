@@ -112,7 +112,7 @@ services:
     build:
       context: ../bluesky
       dockerfile: Containerfile.latest
-    command: uvicorn --host qs_api --port 60610 bluesky_httpserver.server:app
+    command: uvicorn --host qs_api --port 60610 --root-path /qs bluesky_httpserver.server:app
     environment:
       - QSERVER_HTTP_SERVER_SINGLE_USER_API_KEY=${QSERVER_API_KEY:-secret}
       - QSERVER_ZMQ_CONTROL_ADDRESS=tcp://queue_manager:60615
@@ -132,7 +132,7 @@ services:
     volumes:
       - ../../bluesky_config/ophyd-service:/usr/local/share/ophyd-service:ro,z
       - ../../bluesky_config/ipython/profile_default/startup:/usr/local/share/ophyd-service/startup:ro,z
-    command: uvicorn --host 0.0.0.0 --port 60620 ophyd_service.server:app
+    command: uvicorn --host 0.0.0.0 --port 60620 --root-path /ophyd ophyd_service.server:app
 
   proxy:
     image: docker.io/caddy
